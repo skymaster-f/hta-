@@ -1,1 +1,565 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>⚙️ 黑虎阿辉工具箱</title>
+<hta:application 
+    id="toolbox" 
+    border="thin" 
+    caption="yes" 
+    icon="imageres.dll,137" 
+    maximizebutton="yes" 
+    minimizebutton="yes" 
+    windowstate="maximize" 
+    scroll="auto" 
+    singleinstance="yes"
+    contextmenu="no"
+/>
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
 
+    body {
+        font-family: 'Segoe UI', '微软雅黑', Roboto, system-ui, sans-serif;
+        background: #f5f7fc;
+        color: #1e2a3a;
+        padding: 32px 40px;
+        min-height: 100vh;
+    }
+
+    .container {
+        max-width: 1600px;
+        margin: 0 auto;
+        width: 100%;
+    }
+
+    .header {
+        margin-bottom: 28px;
+        padding-bottom: 16px;
+        border-bottom: 2px solid #e9edf4;
+    }
+
+    .header h1 {
+        font-size: 28px;
+        font-weight: 600;
+        color: #0b2b3b;
+        letter-spacing: -0.3px;
+        margin-bottom: 6px;
+    }
+
+    .header h1 span {
+        color: #2c7da0;
+        font-weight: 700;
+    }
+
+    .header p {
+        color: #5e7a93;
+        font-size: 14px;
+        font-weight: 400;
+    }
+
+    .output-area {
+        background: #ffffff;
+        border-radius: 20px;
+        padding: 0;
+        margin-bottom: 32px;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.02), 0 0 0 1px #eef2f8;
+        overflow: hidden;
+    }
+
+    .output-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 14px 20px;
+        background: #fafcff;
+        border-bottom: 1px solid #eef2f8;
+        color: #2c7da0;
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+    #output {
+        background: #ffffff;
+        color: #1e4663;
+        font-family: 'SF Mono', 'Consolas', 'Monaco', monospace;
+        font-size: 13px;
+        padding: 18px 20px;
+        height: 260px;
+        overflow: auto;
+        white-space: pre-wrap;
+        word-break: break-word;
+        line-height: 1.5;
+        border: none;
+    }
+
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 24px;
+        margin-bottom: 32px;
+    }
+
+    @media (max-width: 1200px) {
+        .grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 800px) {
+        .grid {
+            grid-template-columns: 1fr;
+        }
+        body {
+            padding: 20px;
+        }
+    }
+
+    .card {
+        background: #ffffff;
+        border-radius: 24px;
+        padding: 20px 20px 24px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.02), 0 2px 4px rgba(0, 0, 0, 0.02), 0 0 0 1px #eef2f8;
+        transition: all 0.2s ease;
+    }
+
+    .card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 20px 30px -12px rgba(0, 0, 0, 0.08), 0 0 0 1px #e2eaf2;
+    }
+
+    .card-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: #1f3b4c;
+        margin-bottom: 18px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #e9edf4;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .card-title .icon {
+        font-size: 1.3rem;
+    }
+
+    .btn-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 4px;
+    }
+
+    .btn {
+        background: #ffffff;
+        border: 1px solid #dce5ef;
+        color: #2c5a74;
+        padding: 6px 16px;
+        border-radius: 40px;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 500;
+        font-family: inherit;
+        transition: all 0.2s;
+        box-shadow: 0 1px 1px rgba(0,0,0,0.01);
+    }
+
+    .btn:hover {
+        background: #f0f6fe;
+        border-color: #8bb3cf;
+        color: #0f5b82;
+        transform: translateY(-1px);
+    }
+
+    .btn-warning {
+        border-color: #ffe1b3;
+        background: #fffaf2;
+        color: #b4682d;
+    }
+
+    .btn-warning:hover {
+        background: #fff3e0;
+        border-color: #f7b05e;
+    }
+
+    .btn-danger {
+        border-color: #ffe0e0;
+        background: #fff8f8;
+        color: #c23d3d;
+    }
+
+    .btn-danger:hover {
+        background: #ffecec;
+        border-color: #e0a1a1;
+        color: #ac2c2c;
+    }
+
+    .btn-success {
+        border-color: #cfe6cf;
+        background: #f6fcf6;
+        color: #2f6b2f;
+    }
+
+    .btn-success:hover {
+        background: #eaf6ea;
+        border-color: #aaccaa;
+    }
+
+    .quick-card {
+        background: #ffffff;
+        border-radius: 24px;
+        padding: 20px 20px 24px;
+        margin-bottom: 28px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.02), 0 0 0 1px #eef2f8;
+    }
+
+    .status-bar {
+        margin-top: 16px;
+        padding: 14px 0 8px;
+        text-align: center;
+        font-size: 12px;
+        color: #7f9cbb;
+        border-top: 1px solid #e9edf4;
+    }
+
+    .ping-input-group {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        margin-top: 8px;
+        flex-wrap: wrap;
+    }
+        .ping-input-group input {
+        flex: 2;
+        padding: 6px 12px;
+        border: 1px solid #dce5ef;
+        border-radius: 40px;
+        font-size: 13px;
+        font-family: monospace;
+        background: #ffffff;
+        color: #1e2a3a;
+        outline: none;
+    }
+    .ping-input-group input:focus {
+        border-color: #2c7da0;
+    }
+
+    /* 定时关机输入框组 */
+    .timer-input-group {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        margin-top: 8px;
+        flex-wrap: wrap;
+    }
+    .timer-input-group input {
+        flex: 1;
+        padding: 6px 12px;
+        border: 1px solid #dce5ef;
+        border-radius: 40px;
+        font-size: 13px;
+        font-family: monospace;
+        background: #ffffff;
+        color: #1e2a3a;
+        outline: none;
+        text-align: center;
+    }
+    .timer-input-group input:focus {
+        border-color: #2c7da0;
+    }
+    .timer-input-group span {
+        color: #5e7a93;
+        font-size: 13px;
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f0f2f6; border-radius: 6px; }
+    ::-webkit-scrollbar-thumb { background: #cbdae6; border-radius: 6px; }
+
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.3);
+        backdrop-filter: blur(2px);
+        justify-content: center;
+        align-items: center;
+        z-index: 1100;
+    }
+    .modal-content {
+        background: #ffffff;
+        border-radius: 28px;
+        padding: 28px 32px;
+        min-width: 340px;
+        text-align: center;
+        box-shadow: 0 25px 40px -12px rgba(0,0,0,0.2);
+        border: 1px solid #eef2f8;
+    }
+    .modal-content h3 {
+        color: #1f3b4c;
+        font-weight: 600;
+        margin-bottom: 20px;
+        font-size: 20px;
+    }
+    .modal-content input {
+        width: 90%;
+        padding: 12px 16px;
+        margin: 12px 0 18px;
+        background: #ffffff;
+        border: 1px solid #dce5ef;
+        border-radius: 48px;
+        font-size: 15px;
+        color: #1e2a3a;
+        outline: none;
+        text-align: center;
+    }
+    .modal-content input:focus {
+        border-color: #7fafcf;
+        box-shadow: 0 0 0 2px rgba(47,128,173,0.1);
+    }
+    .modal-content button {
+        margin: 6px 8px;
+        min-width: 90px;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>黑虎<span>阿辉</span> 工具箱</h1>
+        <p>系统维护 · 网络配置 · 效率工具</p>
+    </div>
+
+    <div class="output-area">
+        <div class="output-header">
+            <span>📋 执行反馈</span>
+            <button class="btn" style="padding: 4px 14px; font-size: 12px;" onclick="clearOutput()">清空记录</button>
+        </div>
+        <div id="output">点击下方功能按钮，执行结果将显示在此处。</div>
+    </div>
+
+    <div class="grid">
+        <!-- 系统维护（定时关机增加输入框） -->
+        <div class="card">
+            <div class="card-title"><span class="icon">⚙️</span> 系统维护</div>
+            <div class="btn-group">
+                <button class="btn" onclick="cleanSystem()">🗑️ 一键清理垃圾</button>
+                <button class="btn btn-danger" onclick="cancelShutdown()">❌ 取消关机</button>
+                <button class="btn" onclick="showSystemInfo()">📊 系统配置</button>
+            </div>
+            <div class="timer-input-group">
+                <input type="number" id="timerMinutes" placeholder="分钟" value="30" min="1" max="720" step="1">
+                <span>分钟</span>
+                <button class="btn btn-warning" onclick="setTimerShutdown()">⏰ 定时关机</button>
+            </div>
+        </div>
+
+        <!-- 网络工具（Ping测试带网址输入框） -->
+        <div class="card">
+            <div class="card-title"><span class="icon">🌐</span> 网络工具</div>
+            <div class="btn-group">
+                <button class="btn" onclick="showIPInfo()">📡 本机IP信息</button>
+                <button class="btn" onclick="flushDNS()">🔄 刷新DNS缓存</button>
+                <button class="btn btn-success" onclick="showPublicIP()">🌍 查询公网IP</button>
+            </div>
+            <div class="ping-input-group">
+                <input type="text" id="pingUrl" placeholder="网址或IP，例如: baidu.com" value="baidu.com">
+                <button class="btn" onclick="pingCustomUrl()">📡 Ping测试</button>
+            </div>
+        </div>
+
+        <!-- 实用工具 -->
+        <div class="card">
+            <div class="card-title"><span class="icon">🔧</span> 实用工具</div>
+            <div class="btn-group">
+                <button class="btn" onclick="runApp('calc.exe')">🧮 计算器</button>
+                <button class="btn" onclick="runApp('notepad.exe')">📝 记事本</button>
+                <button class="btn" onclick="runApp('regedit.exe')">📋 注册表</button>
+                <button class="btn" onclick="runApp('services.msc')">⚙️ 服务</button>
+                <button class="btn" onclick="runApp('devmgmt.msc')">🖥️ 设备管理器</button>
+                <button class="btn" onclick="runApp('cmd.exe')">💻 命令提示符</button>
+                <button class="btn" onclick="runApp('control.exe')">🎛️ 控制面板</button>
+                <button class="btn" onclick="runApp('taskmgr.exe')">📊 任务管理器</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 快捷命令卡片 -->
+    <div class="quick-card">
+        <div class="card-title"><span class="icon">⚡</span> 快捷命令</div>
+        <div class="btn-group">
+            <button class="btn btn-warning" onclick="runCommand('shutdown /r /t 10')">🔄 10秒后重启</button>
+            <button class="btn btn-danger" onclick="runCommand('shutdown /s /t 0')">⚠️ 立即关机</button>
+            <button class="btn" onclick="runCommand('cleanmgr')">🧹 磁盘清理</button>
+            <button class="btn" onclick="runCommand('chkdsk')">🔍 检查磁盘</button>
+            <button class="btn" onclick="runCommand('msconfig')">⚙️ 系统配置</button>
+            <button class="btn" onclick="runCommand('perfmon')">📈 性能监视器</button>
+        </div>
+    </div>
+
+    <div class="status-bar">
+        ✅网络工具支持自定义Ping测试
+    </div>
+</div>
+
+<div id="modal" class="modal">
+    <div class="modal-content">
+        <h3 id="modalTitle">请输入</h3>
+        <input type="text" id="modalInput" placeholder="">
+        <div>
+            <button class="btn btn-success" onclick="modalConfirm()">确认</button>
+            <button class="btn" onclick="closeModal()">取消</button>
+        </div>
+    </div>
+</div>
+
+<script language="javascript">
+    var shell = new ActiveXObject("WScript.Shell");
+    var fso = new ActiveXObject("Scripting.FileSystemObject");
+    var modalCallback = null;
+    var tempFile = fso.GetSpecialFolder(2) + "\\aHui_temp.txt";
+
+    function trimStr(str) {
+        if (str == null) return "";
+        var s = "" + str;
+        var start = 0, end = s.length - 1;
+        while (start <= end && (s.charAt(start) == ' ' || s.charAt(start) == '\r' || s.charAt(start) == '\n' || s.charAt(start) == '\t')) start++;
+        while (end >= start && (s.charAt(end) == ' ' || s.charAt(end) == '\r' || s.charAt(end) == '\n' || s.charAt(end) == '\t')) end--;
+        if (start > end) return "";
+        return s.substring(start, end + 1);
+    }
+
+    function appendOutput(text, isError) {
+        var outputDiv = document.getElementById('output');
+        var prefix = isError ? '⚠️ 错误' : '✓ 信息';
+        var color = isError ? '#c23d3d' : '#2a7f6e';
+        var time = new Date().toLocaleTimeString();
+        outputDiv.innerHTML += '<div style="color:' + color + '; border-bottom:1px solid #ecf3f9; padding:6px 0; font-family: monospace; font-size:12.5px;">[' + time + '] ' + prefix + ' : ' + text + '</div>';
+        outputDiv.scrollTop = outputDiv.scrollHeight;
+    }
+
+    function clearOutput() {
+        document.getElementById('output').innerHTML = '<div style="color:#96abc0; padding:8px 0;">✨ 记录已清空，开始新的操作</div>';
+    }
+
+    function runCmdAndGetOutput(cmd, successMsg, errorMsg) {
+        try {
+            if (fso.FileExists(tempFile)) { fso.GetFile(tempFile).Delete(); }
+        } catch(e) {}
+        try {
+            shell.Run("cmd /c " + cmd + " > \"" + tempFile + "\" 2>&1", 0, true);
+            if (fso.FileExists(tempFile)) {
+                var ts = fso.OpenTextFile(tempFile, 1);
+                var content = ts.ReadAll();
+                ts.Close();
+                var outText = trimStr(content);
+                if (outText.length > 0) {
+                    if (outText.length > 3500) outText = outText.substring(0, 3500) + "\n...(输出过长已截断)";
+                    appendOutput(outText);
+                } else {
+                    appendOutput(successMsg || "命令执行成功 (无输出内容)");
+                }
+            } else {
+                appendOutput(successMsg || "命令执行完成");
+            }
+        } catch(e) {
+            appendOutput(errorMsg || "执行异常: " + e.message, true);
+        }
+    }
+
+    function runApp(app) {
+        try { shell.Run(app); appendOutput("启动应用: " + app); } 
+        catch(e) { appendOutput("启动失败: " + app, true); }
+    }
+
+    function runCommand(cmd) {
+        try { shell.Run(cmd); appendOutput("命令已执行: " + cmd); } 
+        catch(e) { appendOutput("命令执行失败: " + cmd, true); }
+    }
+
+    // 系统维护
+    function cleanSystem() {
+        appendOutput("开始清理系统临时文件……");
+        runCmdAndGetOutput("del /f /s /q \"%temp%\\*.*\" 2>nul & del /f /s /q \"C:\\Windows\\Temp\\*.*\" 2>nul & ipconfig /flushdns 2>nul", "临时文件与DNS缓存已清理");
+    }
+
+    // 定时关机：使用输入框的值
+    function setTimerShutdown() {
+        var minutesInput = document.getElementById('timerMinutes');
+        var minutes = parseInt(minutesInput.value);
+        if (isNaN(minutes) || minutes <= 0) {
+            appendOutput("请输入有效的分钟数（大于0）", true);
+            return;
+        }
+        if (minutes > 720) {
+            if (!confirm("您输入了 " + minutes + " 分钟（" + (minutes/60).toFixed(1) + " 小时），确认要这么长时间后关机吗？")) {
+                return;
+            }
+        }
+        var seconds = minutes * 60;
+        shell.Run("shutdown /s /t " + seconds);
+        appendOutput("已设置 " + minutes + " 分钟后自动关机 (剩余 " + minutes + " 分钟)");
+        appendOutput("提示：可使用「取消关机」按钮取消定时任务");
+    }
+
+    // 取消定时关机
+    function cancelShutdown() { 
+        shell.Run("shutdown /a"); 
+        appendOutput("已取消所有定时关机任务"); 
+    }
+
+    function showSystemInfo() {
+        runCmdAndGetOutput("systeminfo | findstr /i \"OS名称 OS版本 系统类型 处理器 物理内存 初始安装日期 主机名\"", "系统信息获取完成");
+    }
+
+    // 网络
+    function showIPInfo() {
+        runCmdAndGetOutput("ipconfig | findstr /i \"IPv4 默认网关 适配器\"", "本机IP信息获取完成");
+    }
+
+    function showPublicIP() {
+        appendOutput("正在查询公网IP...");
+        runCmdAndGetOutput("curl -s ifconfig.me", "公网IP查询结束");
+    }
+
+    function flushDNS() {
+        runCmdAndGetOutput("ipconfig /flushdns", "DNS缓存已刷新");
+    }
+
+    // Ping 测试：基于输入框
+    function pingCustomUrl() {
+        var url = document.getElementById('pingUrl').value;
+        if (!url || trimStr(url) == "") {
+            appendOutput("请输入有效的网址或IP地址", true);
+            return;
+        }
+        appendOutput("正在 Ping " + url + " ...");
+        runCmdAndGetOutput("ping " + url + " -n 4", "Ping测试完成");
+    }
+
+    // modal
+    function modalConfirm() { if (modalCallback) modalCallback(document.getElementById('modalInput').value); closeModal(); }
+    function closeModal() { document.getElementById('modal').style.display = 'none'; modalCallback = null; }
+
+    window.onclick = function(e) { if (e.target === document.getElementById('modal')) closeModal(); };
+    window.onbeforeunload = function() {
+        try { if (fso.FileExists(tempFile)) fso.GetFile(tempFile).Delete(); } catch(e) {}
+    };
+
+    window.onload = function() {
+        appendOutput("工具箱已就绪");
+        // 设置定时关机输入框默认值
+        var timerInput = document.getElementById('timerMinutes');
+        if (timerInput) timerInput.value = "30";
+    };
+</script>
+</body>
+</html>
